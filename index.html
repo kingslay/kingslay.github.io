@@ -4,14 +4,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Tracy</title>
+    <title>Tracy Player — Your media, beautifully played</title>
 
     <meta
         name="description"
-        content="Tracy is a media player for Apple platforms, including iPhone, iPad, Apple TV, and Mac."
+        content="Tracy is a powerful media player for iPhone, iPad, Apple TV, Apple Vision and Mac. Play nearly any format, stream from NAS, sync with iCloud and enjoy 4K HDR, subtitles and Dolby audio."
     >
 
     <style>
+        :root {
+            --bg: #f7f8fb;
+            --surface: #ffffff;
+            --surface-soft: #f1f4f9;
+            --text: #141922;
+            --muted: #5c6675;
+            --border: #e2e7f0;
+            --accent: #0a84ff;
+            --accent-strong: #0066cc;
+            --accent-soft: #e8f2ff;
+            --cta-bg: #11151c;
+            --cta-text: #ffffff;
+            --shadow: 0 26px 60px rgba(20, 25, 34, 0.10);
+            --shadow-sm: 0 10px 30px rgba(20, 25, 34, 0.06);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b0e14;
+                --surface: #151a24;
+                --surface-soft: #1b2230;
+                --text: #f2f5f9;
+                --muted: #a6b0bf;
+                --border: #2a3242;
+                --accent: #6cb6ff;
+                --accent-strong: #a3d0ff;
+                --accent-soft: #18293e;
+                --cta-bg: #f2f5f9;
+                --cta-text: #11151c;
+                --shadow: 0 26px 60px rgba(0, 0, 0, 0.42);
+                --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.30);
+            }
+        }
+
         * {
             box-sizing: border-box;
         }
@@ -23,55 +57,24 @@
         body {
             margin: 0;
             padding: 0;
-            background: #ffffff;
-            color: #222222;
+            background: var(--bg);
+            color: var(--text);
             font-family:
                 -apple-system,
                 BlinkMacSystemFont,
                 "Segoe UI",
+                "PingFang SC",
+                "Hiragino Sans GB",
+                "Microsoft YaHei",
                 Helvetica,
                 Arial,
                 sans-serif;
-            line-height: 1.7;
-        }
-
-        main {
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 64px 24px 80px;
-        }
-
-        h1 {
-            margin: 0 0 16px;
-            font-size: 48px;
-            line-height: 1.15;
-        }
-
-        h2 {
-            margin: 48px 0 16px;
-            font-size: 28px;
-            line-height: 1.3;
-        }
-
-        h3 {
-            margin: 32px 0 12px;
-            font-size: 20px;
-        }
-
-        p {
-            margin: 12px 0;
-        }
-
-        ul {
-            padding-left: 24px;
-        }
-
-        li {
-            margin: 8px 0;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
         }
 
         a {
-            color: #06c;
+            color: var(--accent-strong);
             text-decoration: none;
         }
 
@@ -79,166 +82,882 @@
             text-decoration: underline;
         }
 
-        .subtitle {
-            font-size: 20px;
-            color: #555;
-            margin-bottom: 32px;
+        button {
+            font-family: inherit;
         }
 
-        .footer {
-            margin-top: 64px;
-            padding-top: 24px;
-            border-top: 1px solid #ddd;
-            color: #666;
+        .wrap {
+            width: min(1120px, calc(100% - 48px));
+            margin: 0 auto;
         }
 
-        @media (prefers-color-scheme: dark) {
-            body {
-                background: #111;
-                color: #eee;
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 22px 0;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--text);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand:hover {
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0a84ff, #7b61ff);
+            box-shadow: 0 8px 18px rgba(10, 132, 255, 0.28);
+        }
+
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+        }
+
+        .lang-switch button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1;
+            padding: 7px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .lang-switch button.is-active {
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+            font-weight: 600;
+        }
+
+        .hero {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            align-items: center;
+            gap: 64px;
+            padding: 76px 0 88px;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: -90px;
+            right: -140px;
+            width: 620px;
+            height: 620px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(10, 132, 255, 0.14), transparent 66%);
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 20px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--accent-strong);
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 20px;
+            height: 2px;
+            border-radius: 2px;
+            background: currentColor;
+        }
+
+        h1 {
+            margin: 0 0 22px;
+            font-size: clamp(38px, 5vw, 60px);
+            line-height: 1.12;
+            letter-spacing: -0.035em;
+            font-weight: 750;
+        }
+
+        .title-lead {
+            display: block;
+        }
+
+        .title-accent {
+            display: block;
+            background: linear-gradient(100deg, #0a84ff 0%, #7b61ff 55%, #ff6fae 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-desc {
+            max-width: 520px;
+            margin: 0 0 32px;
+            font-size: 18px;
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 52px;
+            padding: 0 22px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 650;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .btn:hover {
+            text-decoration: none;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            color: var(--cta-text);
+            background: var(--cta-bg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary {
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .btn svg {
+            flex: none;
+        }
+
+        .cta-note {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 18px 0 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .cta-note svg {
+            color: var(--accent);
+        }
+
+        .hero-visual {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 430px;
+        }
+
+        .player-card {
+            position: relative;
+            width: min(100%, 410px);
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            transform: rotate(-2deg);
+        }
+
+        .player-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 4px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .player-top span:last-child {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #35c77f;
+        }
+
+        .poster {
+            position: relative;
+            height: 218px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #4f8cff 0%, #7b61ff 48%, #ff7ab6 100%);
+        }
+
+        .poster::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 26% 22%, rgba(255, 255, 255, 0.42), transparent 42%),
+                linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.22));
+        }
+
+        .poster-play {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            display: grid;
+            place-items: center;
+        }
+
+        .poster-play span {
+            width: 66px;
+            height: 66px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.20);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+        }
+
+        .track-title {
+            margin: 16px 4px 2px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .track-meta {
+            margin: 0 4px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .progress {
+            height: 4px;
+            margin: 16px 4px 0;
+            border-radius: 4px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        .progress span {
+            display: block;
+            width: 42%;
+            height: 100%;
+            border-radius: 4px;
+            background: var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 26px;
+            margin-top: 16px;
+            color: var(--text);
+        }
+
+        .float-chip {
+            position: absolute;
+            right: -10px;
+            bottom: 62px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+            font-size: 13px;
+            font-weight: 600;
+            transform: rotate(3deg);
+        }
+
+        .float-chip svg {
+            color: var(--accent);
+        }
+
+        section {
+            padding: 84px 0;
+        }
+
+        .section-head {
+            max-width: 660px;
+            margin-bottom: 38px;
+        }
+
+        .section-head h2 {
+            margin: 0 0 12px;
+            font-size: clamp(28px, 3.4vw, 38px);
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+        }
+
+        .section-head p {
+            margin: 0;
+            font-size: 17px;
+            color: var(--muted);
+        }
+
+        .features {
+            border-top: 1px solid var(--border);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .feature {
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+            border-radius: 13px;
+            color: var(--accent-strong);
+            background: var(--accent-soft);
+        }
+
+        .feature h3 {
+            margin: 0 0 8px;
+            font-size: 19px;
+            line-height: 1.35;
+        }
+
+        .feature p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .developer {
+            border-top: 1px solid var(--border);
+        }
+
+        .dev-card {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            padding: 34px 38px;
+            border-radius: 24px;
+            color: #ffffff;
+            background: linear-gradient(120deg, #11151c 0%, #1d2740 100%);
+        }
+
+        .avatar {
+            flex: none;
+            width: 64px;
+            height: 64px;
+            display: grid;
+            place-items: center;
+            border-radius: 19px;
+            font-size: 28px;
+            font-weight: 750;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0a84ff, #7b61ff);
+        }
+
+        .dev-card h2 {
+            margin: 0 0 6px;
+            font-size: 22px;
+        }
+
+        .dev-card p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.70);
+        }
+
+        .dev-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 14px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .dev-links a {
+            color: #9ccbff;
+        }
+
+        .site-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 28px 0 40px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 860px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 48px;
+                padding: 52px 0 64px;
             }
 
-            .subtitle {
-                color: #aaa;
+            .hero-visual {
+                min-height: 380px;
             }
 
-            a {
-                color: #6cb6ff;
+            section {
+                padding: 64px 0;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .wrap {
+                width: min(100% - 36px, 1120px);
             }
 
-            .footer {
-                border-color: #333;
-                color: #aaa;
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions .btn {
+                width: 100%;
+            }
+
+            .float-chip {
+                right: 0;
+                bottom: 44px;
+            }
+
+            .dev-card {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 28px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .btn {
+                transition: none;
             }
         }
     </style>
 </head>
 
 <body>
-<main>
+    <div class="wrap">
+        <header class="site-header">
+            <a class="brand" href="./index.html" aria-label="Tracy Player">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5.5v13l11-6.5z"/>
+                    </svg>
+                </span>
+                Tracy
+            </a>
 
-    <h1>Tracy</h1>
+            <div class="lang-switch" role="group" aria-label="Language / 语言">
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+            </div>
+        </header>
 
-    <p class="subtitle">
-        Tracy is a media player for Apple platforms, including iPhone, iPad,
-        Apple TV, and Mac.
-    </p>
+        <main>
+            <div class="hero">
+                <div class="hero-copy">
+                    <p class="eyebrow" data-i18n="heroEyebrow">TRACY PLAYER · APPLE PLATFORMS</p>
 
-    <p>
-        Tracy allows users to browse, manage, and play their personal video
-        and audio files from local storage, network sources, and supported
-        cloud storage services.
-    </p>
+                    <h1>
+                        <span class="title-lead" data-i18n="heroTitleLead">Every video. Every device.</span>
+                        <span class="title-accent" data-i18n="heroTitleAccent">One beautiful player.</span>
+                    </h1>
 
-    <h2>About Tracy</h2>
+                    <p class="hero-desc" data-i18n="heroDesc">
+                        Tracy plays almost any video format from local storage and network sources, and keeps your library in sync across iPhone, iPad, Apple TV, Apple Vision and Mac.
+                    </p>
 
-    <p>
-        Tracy is designed for users who want to manage and play their personal
-        media on Apple devices.
-    </p>
+                    <div class="actions">
+                        <a class="btn btn-primary" href="https://apps.apple.com/app/tracyplayer/id6450770064" target="_blank" rel="noopener">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3v12"/>
+                                <path d="m7 10 5 5 5-5"/>
+                                <path d="M4 20h16"/>
+                            </svg>
+                            <span data-i18n="ctaAppStore">Download on the App Store</span>
+                        </a>
 
-    <p>Tracy provides:</p>
+                        <a class="btn btn-secondary" href="https://testflight.apple.com/join/eNmYbmZN" target="_blank" rel="noopener">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3v12"/>
+                                <path d="m7 10 5 5 5-5"/>
+                                <path d="M5 5h14"/>
+                            </svg>
+                            <span data-i18n="ctaTestFlight">Join TestFlight beta</span>
+                        </a>
+                    </div>
 
-    <ul>
-        <li>Video and audio playback</li>
-        <li>Local media playback</li>
-        <li>Network media playback</li>
-        <li>Personal media library management</li>
-        <li>Subtitle and audio track support</li>
-        <li>Playback controls and media information</li>
-        <li>Google Drive integration</li>
-    </ul>
+                    <p class="cta-note">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m5 12 4 4L19 6"/>
+                        </svg>
+                        <span data-i18n="ctaNote">No sign-up required. Your library syncs automatically across devices.</span>
+                    </p>
+                </div>
 
-    <p>
-        Tracy does not require a Tracy account for basic media playback.
-    </p>
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="player-card">
+                        <div class="player-top">
+                            <span>Tracy Player</span>
+                            <span><i class="dot"></i> Now Playing</span>
+                        </div>
 
-    <h2>Google Drive Integration</h2>
+                        <div class="poster">
+                            <div class="poster-play">
+                                <span>
+                                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M8 5.5v13l11-6.5z"/>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
 
-    <p>
-        Tracy provides an optional integration with Google Drive.
-    </p>
+                        <p class="track-title">Personal Library</p>
+                        <p class="track-meta">Video · Subtitles · Multi-track audio</p>
 
-    <p>
-        When you choose to connect your Google account, Tracy allows you to
-        browse your own Google Drive files and select media files for playback.
-    </p>
+                        <div class="progress"><span></span></div>
 
-    <p>
-        Tracy uses Google APIs only to provide the Google Drive functionality
-        requested by you.
-    </p>
+                        <div class="controls">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zm10 0h2v14h-2zM9 12l7-5v10z"/></svg>
+                            <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM8 5v14l7-7z"/></svg>
+                        </div>
+                    </div>
 
-    <p>Depending on the permissions you grant, Tracy may access:</p>
+                    <div class="float-chip">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 7h16M4 12h16M4 17h10"/>
+                        </svg>
+                        <span data-i18n="floatChip">Subtitles &amp; tracks</span>
+                    </div>
+                </div>
+            </div>
 
-    <ul>
-        <li>Your Google account authentication information required for authorization.</li>
-        <li>Google Drive files and folders needed to browse your Drive.</li>
-        <li>File names, file metadata, and other information required to display your Drive contents.</li>
-        <li>The contents of media files that you explicitly select for playback.</li>
-    </ul>
+            <section class="features" id="features">
+                <div class="section-head">
+                    <p class="eyebrow" data-i18n="featuresEyebrow">FEATURES</p>
+                    <h2 data-i18n="featuresTitle">Built for the way you watch</h2>
+                    <p data-i18n="featuresSubtitle">From obscure formats to network streams, Tracy brings serious playback power to every Apple screen.</p>
+                </div>
 
-    <p>
-        Tracy accesses Google Drive data only after you explicitly authorize
-        the application through Google's authentication system.
-    </p>
+                <div class="feature-grid">
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="3"/>
+                                <path d="m10 9 5 3-5 3z"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f1Title">Play almost anything</h3>
+                        <p data-i18n="f1Desc">MKV, MP4, AVI, ISO, DVD, BDMV and more — no conversion needed, with Dolby and DTS audio support.</p>
+                    </article>
 
-    <h3>Purpose of Google Drive Data Access</h3>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m12 3 9 5-9 5-9-5z"/>
+                                <path d="m3 12 9 5 9-5"/>
+                                <path d="m3 16 9 5 9-5"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f2Title">Stream from any device</h3>
+                        <p data-i18n="f2Desc">Browse Mac, PC, NAS and Wi-Fi drives over UPnP, NFS, SMB, WebDAV, Emby, FTP or Xtream.</p>
+                    </article>
 
-    <p>
-        Google Drive data is used only to provide the functionality requested
-        by you, including:
-    </p>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f3Title">Cinema-grade picture</h3>
+                        <p data-i18n="f3Desc">Full 4K, HDR, HDR10+, Dolby Vision, AV1 hardware decoding and automatic deinterlacing.</p>
+                    </article>
 
-    <ul>
-        <li>Authenticating your Google account.</li>
-        <li>Browsing your Google Drive files and folders.</li>
-        <li>Displaying file information required by Tracy.</li>
-        <li>Allowing you to select media files stored in Google Drive.</li>
-        <li>Accessing selected media files for playback.</li>
-        <li>Maintaining the connection required for Google Drive functionality.</li>
-    </ul>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                <path d="M7 10h6M7 14h10"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f4Title">Subtitles, solved</h3>
+                        <p data-i18n="f4Desc">Bring your own SRT, ASS and PGS files, or download subtitles on demand from OpenSubtitles and ASSRT.</p>
+                    </article>
 
-    <p>
-        Tracy does not sell Google user data, use Google user data for
-        advertising, or use Google user data for unrelated purposes.
-    </p>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f5Title">Immersive audio</h3>
+                        <p data-i18n="f5Desc">Multiple audio tracks, spatial audio and Dolby/DTS support for a true home-theater feel.</p>
+                    </article>
 
-    <p>
-        Tracy does not use Google APIs to generate, create, distribute, or
-        facilitate non-consensual intimate imagery, including AI-generated
-        non-consensual intimate imagery.
-    </p>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="14" height="11" rx="2"/>
+                                <rect x="17" y="8" width="5" height="11" rx="2"/>
+                                <path d="M6 19h6"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f6Title">Native on Apple devices</h3>
+                        <p data-i18n="f6Desc">One consistent experience on iPhone, iPad, Apple TV, Apple Vision and Mac.</p>
+                    </article>
 
-    <h2>Privacy</h2>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="14" rx="2"/>
+                                <rect x="12" y="11" width="7" height="5" rx="1"/>
+                                <path d="M8 21h8"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f7Title">PiP, AirPlay & live TV</h3>
+                        <p data-i18n="f7Desc">Picture-in-Picture, AirPlay to the big screen, plus IPTV, m3u/m3u8 and live streaming.</p>
+                    </article>
 
-    <p>
-        Tracy's Privacy Policy explains how Tracy accesses, uses, stores,
-        retains, and deletes personal information and Google user data.
-    </p>
+                    <article class="feature">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 7v5h-5M4 17v-5h5"/>
+                                <path d="M6.1 9a7 7 0 0 1 11.6-2L20 9M17.9 15a7 7 0 0 1-11.6 2L4 15"/>
+                            </svg>
+                        </div>
+                        <h3 data-i18n="f8Title">Sync & continuity</h3>
+                        <p data-i18n="f8Desc">iCloud keeps your library in step across devices; gesture controls and continuous playback keep you watching.</p>
+                    </article>
+                </div>
+            </section>
 
-    <p>
-        <a href="./privacy.html">
-            Read the Tracy Privacy Policy
-        </a>
-    </p>
+            <section class="developer" id="developer">
+                <div class="dev-card">
+                    <div class="avatar" aria-hidden="true">k</div>
+                    <div>
+                        <p class="eyebrow" data-i18n="devEyebrow">DEVELOPER</p>
+                        <h2 data-i18n="devTitle">Made by kintan</h2>
+                        <p data-i18n="devDesc">An Apple-platform developer focused on Swift and media playback. Tracy is built on the open-source KSPlayer engine.</p>
+                        <div class="dev-links">
+                            <a href="https://github.com/kingslay/KSPlayer" target="_blank" rel="noopener" data-i18n="devGithub">View KSPlayer on GitHub</a>
+                            <a href="mailto:kingslay@icloud.com" data-i18n="devEmail">Email kintan</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
 
-    <h2>Developer</h2>
+        <footer class="site-footer">
+            <span data-i18n="footerRights">© 2026 kintan. All rights reserved.</span>
+            <a href="./privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
+        </footer>
+    </div>
 
-    <p>
-        Tracy is developed by <strong>kintan</strong>.
-    </p>
+    <script>
+        const I18N = {
+            en: {
+                langLabel: "Language",
+                metaTitle: "Tracy Player — Your media, beautifully played",
+                metaDescription: "Tracy is a powerful media player for iPhone, iPad, Apple TV, Apple Vision and Mac. Play nearly any format, stream from NAS, sync with iCloud and enjoy 4K HDR, subtitles and Dolby audio.",
+                heroEyebrow: "TRACY PLAYER · APPLE PLATFORMS",
+                heroTitleLead: "Every video. Every device.",
+                heroTitleAccent: "One beautiful player.",
+                heroDesc: "Tracy plays almost any video format from local storage and network sources, and keeps your library in sync across iPhone, iPad, Apple TV, Apple Vision and Mac.",
+                ctaAppStore: "Download on the App Store",
+                ctaTestFlight: "Join TestFlight beta",
+                ctaNote: "No sign-up required. Your library syncs automatically across devices.",
+                floatChip: "Subtitles & tracks",
+                featuresEyebrow: "FEATURES",
+                featuresTitle: "Built for the way you watch",
+                featuresSubtitle: "From obscure formats to network streams, Tracy brings serious playback power to every Apple screen.",
+                f1Title: "Play almost anything",
+                f1Desc: "MKV, MP4, AVI, ISO, DVD, BDMV and more — no conversion needed, with Dolby and DTS audio support.",
+                f2Title: "Stream from any device",
+                f2Desc: "Browse Mac, PC, NAS and Wi-Fi drives over UPnP, NFS, SMB, WebDAV, Emby, FTP or Xtream.",
+                f3Title: "Cinema-grade picture",
+                f3Desc: "Full 4K, HDR, HDR10+, Dolby Vision, AV1 hardware decoding and automatic deinterlacing.",
+                f4Title: "Subtitles, solved",
+                f4Desc: "Bring your own SRT, ASS and PGS files, or download subtitles on demand from OpenSubtitles and ASSRT.",
+                f5Title: "Immersive audio",
+                f5Desc: "Multiple audio tracks, spatial audio and Dolby/DTS support for a true home-theater feel.",
+                f6Title: "Native on Apple devices",
+                f6Desc: "One consistent experience on iPhone, iPad, Apple TV, Apple Vision and Mac.",
+                f7Title: "PiP, AirPlay & live TV",
+                f7Desc: "Picture-in-Picture, AirPlay to the big screen, plus IPTV, m3u/m3u8 and live streaming.",
+                f8Title: "Sync & continuity",
+                f8Desc: "iCloud keeps your library in step across devices; gesture controls and continuous playback keep you watching.",
+                devEyebrow: "DEVELOPER",
+                devTitle: "Made by kintan",
+                devDesc: "An Apple-platform developer focused on Swift and media playback. Tracy is built on the open-source KSPlayer engine.",
+                devGithub: "View KSPlayer on GitHub",
+                devEmail: "Email kintan",
+                footerRights: "© 2026 kintan. All rights reserved.",
+                footerPrivacy: "Privacy Policy"
+            },
+            zh: {
+                langLabel: "语言",
+                metaTitle: "Tracy Player — 你的媒体，随心畅播",
+                metaDescription: "Tracy 是适用于 iPhone、iPad、Apple TV、Apple Vision 和 Mac 的强大播放器：广泛格式、NAS 串流、iCloud 同步、4K HDR、字幕与 Dolby 音频。",
+                heroEyebrow: "TRACY PLAYER · APPLE 全平台",
+                heroTitleLead: "每一段视频，每一台设备，",
+                heroTitleAccent: "一个出色的播放器。",
+                heroDesc: "Tracy 可播放本地与网络来源中的几乎任何视频格式，并让媒体库在 iPhone、iPad、Apple TV、Apple Vision 和 Mac 之间自动同步。",
+                ctaAppStore: "在 App Store 下载",
+                ctaTestFlight: "加入 TestFlight 测试",
+                ctaNote: "无需注册账号，多端自动同步。",
+                floatChip: "字幕与多音轨",
+                featuresEyebrow: "核心功能",
+                featuresTitle: "为你的观看方式而设计",
+                featuresSubtitle: "从小众格式到网络串流，Tracy 把专业级播放能力带到每一块 Apple 屏幕上。",
+                f1Title: "几乎什么都能播",
+                f1Desc: "支持 MKV、MP4、AVI、ISO、DVD、BDMV 等格式，无需转码，并兼容 Dolby 与 DTS 音频。",
+                f2Title: "从任意设备串流",
+                f2Desc: "通过 UPnP、NFS、SMB、WebDAV、Emby、FTP 与 Xtream 访问 Mac、PC、NAS 和 Wi-Fi 硬盘。",
+                f3Title: "影院级画质",
+                f3Desc: "完整支持 4K、HDR、HDR10+、Dolby Vision，配备 AV1 硬件解码与自动去隔行。",
+                f4Title: "字幕，一步到位",
+                f4Desc: "支持外挂 SRT、ASS、PGS 等字幕，也可从 OpenSubtitles 与 ASSRT 按需下载。",
+                f5Title: "沉浸式音频",
+                f5Desc: "多音轨、空间音频与 Dolby/DTS 支持，带来真正的家庭影院体验。",
+                f6Title: "Apple 设备原生体验",
+                f6Desc: "在 iPhone、iPad、Apple TV、Apple Vision 和 Mac 上提供一致的原生体验。",
+                f7Title: "画中画、AirPlay 与直播",
+                f7Desc: "支持画中画、AirPlay 投屏，以及 IPTV、m3u/m3u8 和直播流。",
+                f8Title: "同步与连续播放",
+                f8Desc: "通过 iCloud 让媒体库在多设备间保持同步；手势控制与连续播放让观看不中断。",
+                devEyebrow: "开发者",
+                devTitle: "由 kintan 开发",
+                devDesc: "专注 Apple 平台开发，长期深耕 Swift 与音视频播放器技术。Tracy 基于开源 KSPlayer 引擎构建。",
+                devGithub: "在 GitHub 查看 KSPlayer",
+                devEmail: "邮件联系 kintan",
+                footerRights: "© 2026 kintan 版权所有。",
+                footerPrivacy: "隐私政策"
+            }
+        };
 
-    <p>
-        For questions about Tracy, privacy, or data handling:
-    </p>
+        function detectLanguage() {
+            const params = new URLSearchParams(window.location.search);
+            const urlLang = params.get("lang");
+            if (urlLang === "en" || urlLang === "zh") return urlLang;
 
-    <p>
-        <a href="mailto:kingslay@icloud.com">
-            kingslay@icloud.com
-        </a>
-    </p>
+            let stored = null;
+            try {
+                stored = window.localStorage.getItem("tracy-lang");
+            } catch (error) {
+                stored = null;
+            }
+            if (stored === "en" || stored === "zh") return stored;
 
-</main>
+            const browserLang = (window.navigator.language || "").toLowerCase();
+            return browserLang.indexOf("zh") === 0 ? "zh" : "en";
+        }
+
+        function applyLanguage(lang) {
+            const dict = I18N[lang] || I18N.en;
+
+            document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+            document.title = dict.metaTitle;
+
+            const description = document.querySelector('meta[name="description"]');
+            if (description) {
+                description.setAttribute("content", dict.metaDescription);
+            }
+
+            document.querySelectorAll("[data-i18n]").forEach(function (element) {
+                const key = element.getAttribute("data-i18n");
+                if (Object.prototype.hasOwnProperty.call(dict, key)) {
+                    element.textContent = dict[key];
+                }
+            });
+
+            document.querySelectorAll(".lang-switch button").forEach(function (button) {
+                const active = button.getAttribute("data-lang") === lang;
+                button.classList.toggle("is-active", active);
+                button.setAttribute("aria-pressed", String(active));
+            });
+
+            const switcher = document.querySelector(".lang-switch");
+            if (switcher) {
+                switcher.setAttribute("aria-label", dict.langLabel);
+            }
+        }
+
+        let currentLanguage = detectLanguage();
+        applyLanguage(currentLanguage);
+
+        document.querySelectorAll(".lang-switch button").forEach(function (button) {
+            button.addEventListener("click", function () {
+                currentLanguage = button.getAttribute("data-lang") === "zh" ? "zh" : "en";
+                applyLanguage(currentLanguage);
+
+                try {
+                    window.localStorage.setItem("tracy-lang", currentLanguage);
+                } catch (error) {
+                    // Storage is optional; the selection still applies for this page view.
+                }
+
+                const url = new URL(window.location.href);
+                if (url.searchParams.has("lang")) {
+                    url.searchParams.delete("lang");
+                    window.history.replaceState({}, "", url);
+                }
+            });
+        });
+    </script>
 </body>
 </html>
